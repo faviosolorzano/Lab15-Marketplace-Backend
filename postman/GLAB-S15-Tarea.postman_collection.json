@@ -1,0 +1,286 @@
+{
+  "item": [
+    {
+      "name": "Iniciar sesión ADMIN",
+      "request": {
+        "body": {
+          "raw": "{\r\n  \"password\": \"{{adminPassword}}\",\r\n  \"email\": \"{{adminEmail}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Login correcto\", () => pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.collectionVariables.set(\"adminToken\",pm.response.json().data.token);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Iniciar sesión CUSTOMER",
+      "request": {
+        "body": {
+          "raw": "{\r\n  \"password\": \"{{customerPassword}}\",\r\n  \"email\": \"{{customerEmail}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Login correcto\", () => pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.collectionVariables.set(\"customerToken\",pm.response.json().data.token);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Mi perfil CUSTOMER",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "value": "Bearer {{customerToken}}",
+            "key": "Authorization"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Listar categorías",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "value": "Bearer {{customerToken}}",
+            "key": "Authorization"
+          }
+        ],
+        "url": "{{baseUrl}}/categories"
+      }
+    },
+    {
+      "name": "Listar productos CUSTOMER",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "value": "Bearer {{customerToken}}",
+            "key": "Authorization"
+          }
+        ],
+        "url": "{{baseUrl}}/products"
+      }
+    },
+    {
+      "name": "Filtrar por categoría",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "value": "Bearer {{customerToken}}",
+            "key": "Authorization"
+          }
+        ],
+        "url": "{{baseUrl}}/products?category={{categoryId}}"
+      }
+    },
+    {
+      "name": "Crear producto ADMIN",
+      "request": {
+        "body": {
+          "raw": "{\r\n  \"precio\": 199.9,\r\n  \"nombre\": \"Producto de prueba\",\r\n  \"ImageUrl\": \"/products/headphones.svg\",\r\n  \"CategoryId\": \"{{categoryId}}\",\r\n  \"descripcion\": \"Producto para evidencias de la tarea\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "value": "Bearer {{adminToken}}",
+            "key": "Authorization"
+          },
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "if(pm.response.code===201) pm.collectionVariables.set(\"productId\",pm.response.json().data.id);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ]
+    },
+    {
+      "name": "Actualizar producto ADMIN",
+      "request": {
+        "body": {
+          "raw": "{\r\n  \"precio\": 229.9\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "value": "Bearer {{adminToken}}",
+            "key": "Authorization"
+          },
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Bloqueo CUSTOMER al editar (403)",
+      "request": {
+        "body": {
+          "raw": "{\r\n  \"precio\": 50\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "value": "Bearer {{customerToken}}",
+            "key": "Authorization"
+          },
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Eliminar producto ADMIN",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "value": "Bearer {{adminToken}}",
+            "key": "Authorization"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Sin sesión (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products"
+      }
+    }
+  ],
+  "info": {
+    "description": "Completa las contraseñas de las variables localmente, usando CUENTAS-DE-PRUEBA.txt. No exportes ni publiques tokens o contraseñas. Ejecuta cada login para obtener su token. Ajusta categoryId al ID obtenido al listar categorías. Crear guarda productId para actualizar y eliminar el mismo producto.",
+    "name": "GLAB S15 - Tarea - Autenticación y categorías",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "type": "string",
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "type": "string",
+      "key": "customerPassword",
+      "value": ""
+    },
+    {
+      "type": "string",
+      "key": "adminEmail",
+      "value": "admin@marketplace.test"
+    },
+    {
+      "type": "string",
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "type": "string",
+      "key": "customerEmail",
+      "value": "cliente@marketplace.test"
+    },
+    {
+      "type": "string",
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api"
+    },
+    {
+      "type": "string",
+      "key": "categoryId",
+      "value": "1"
+    },
+    {
+      "type": "string",
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "type": "string",
+      "key": "adminToken",
+      "value": ""
+    }
+  ]
+}

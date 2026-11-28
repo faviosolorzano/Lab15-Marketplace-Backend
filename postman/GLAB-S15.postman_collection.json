@@ -1,0 +1,79 @@
+{
+  "item": [
+    {
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3001/api/products"
+      },
+      "name": "1. GET - Listar productos"
+    },
+    {
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3001/api/products/5"
+      },
+      "name": "2. GET - Obtener producto 5"
+    },
+    {
+      "request": {
+        "body": {
+          "raw": "{\r\n  \"descripcion\": \"Pulsera inteligente con monitoreo de salud\",\r\n  \"nombre\": \"Smartwatch Xiaomi Mi Band 9\",\r\n  \"precio\": 199.9\r\n}",
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3001/api/products",
+        "description": "El SQL del profesor crea los IDs 1 al 5. Envía este POST una vez para crear el ID 6 y tomar la evidencia. Envíalo una segunda vez para crear el ID 7 antes del PUT de la guía."
+      },
+      "name": "3. POST - Crear producto"
+    },
+    {
+      "request": {
+        "body": {
+          "raw": "{\r\n  \"descripcion\": \"Nueva versión con pantalla más grande\",\r\n  \"nombre\": \"Smartwatch Xiaomi Mi Band 8 Pro\",\r\n  \"precio\": 229.9\r\n}",
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3001/api/products/7",
+        "description": "Antes de esta solicitud, envía dos veces el POST de la guía para que exista el producto con ID 7."
+      },
+      "name": "4. PUT - Actualizar producto 7"
+    },
+    {
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3001/api/products/6"
+      },
+      "name": "5. DELETE - Eliminar producto 6"
+    }
+  ],
+  "info": {
+    "name": "GLAB S15 - Mini Marketplace - Favio Solorzano",
+    "description": "Cinco solicitudes de la actividad base, en el orden de la guía. Los IDs 5, 6 y 7 deben existir antes de realizar sus pruebas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  }
+}

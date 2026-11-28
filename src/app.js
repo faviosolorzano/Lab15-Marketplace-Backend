@@ -1,0 +1,22 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config({ quiet: true });
+const app = express();
+const origins = (process.env.CORS_ORIGINS || 'http://localhost:3000').split(',').map(value => value.trim()).filter(Boolean);
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(cors({ origin(origin, callback) { callback(null, !origin || origins.includes(origin)); }, methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization'] }));
+app.use(express.json({ limit: '100kb' }));
+app.get('/', (req, res) => res.json({ message: 'API E-commerce funcionando' }));
+app.get('/api/health', (req, res) => res.json({ success: true, message: 'API disponible' }));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/products', require('./routes/products'));
+app.use('/api/categories', require('./routes/categories'));
+app.use((req, res) => res.status(404).json({ success: false, message: 'Ruta no encontrada', data: null }));
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.type === 'entity.parse.failed' ? 400 : 500;
+  console.error('Error de API:', error.name, error.original?.code || '');
+  res.status(status).json({ success: false, message: status === 400 ? 'JSON no válido' : 'No se pudo completar la operación. Intenta nuevamente.', data: null });
+});
+module.exports = app;
